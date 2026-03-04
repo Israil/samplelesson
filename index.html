@@ -6,7 +6,6 @@
 <title>Cognitive Psychology</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   body { font-family: 'Georgia', serif; background: #fff; color: #1a1a1a; overflow: hidden; height: 100vh; }
 
   /* NAV */
@@ -16,182 +15,273 @@
     padding: 18px 28px; background: #fff;
     border-bottom: 1px solid #e5e5e5;
   }
-
-  /* HAMBURGER */
   #menu-btn {
     background: none; border: none; cursor: pointer;
-    display: flex; flex-direction: column; gap: 5px; padding: 4px;
+    display: flex; flex-direction: column; gap: 5px; padding: 4px; z-index: 310;
   }
-  #menu-btn span {
-    display: block; width: 22px; height: 2px; background: #1a1a1a;
-    transition: all .3s;
-  }
+  #menu-btn span { display: block; width: 22px; height: 2px; background: #1a1a1a; transition: all .3s; }
   #menu-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   #menu-btn.open span:nth-child(2) { opacity: 0; }
   #menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-  /* PROGRESS */
-  .progress-wrap {
-    flex: 1; display: flex; align-items: center; gap: 12px;
-  }
-  .progress-bar-bg {
-    flex: 1; height: 3px; background: #e5e5e5; border-radius: 2px;
-  }
-  .progress-bar-fill {
-    height: 100%; background: #1a1a1a; border-radius: 2px;
-    transition: width .4s ease;
-  }
-  .progress-label {
-    font-family: 'Helvetica Neue', sans-serif;
-    font-size: 12px; color: #999; white-space: nowrap;
-  }
+  .progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; }
+  .progress-bar-bg { flex: 1; height: 3px; background: #e5e5e5; border-radius: 2px; }
+  .progress-bar-fill { height: 100%; background: #1a1a1a; border-radius: 2px; transition: width .4s ease; }
+  .progress-label { font-family: 'Helvetica Neue', sans-serif; font-size: 12px; color: #999; white-space: nowrap; }
 
-  /* SIDEBAR */
-  #sidebar {
-    position: fixed; top: 0; left: -260px; width: 260px; height: 100vh;
-    background: #fff; border-right: 1px solid #e5e5e5;
-    z-index: 200; transition: left .35s ease;
-    padding: 80px 28px 28px;
-  }
-  #sidebar.open { left: 0; }
-  #sidebar h3 {
-    font-family: 'Helvetica Neue', sans-serif;
-    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
-    color: #999; margin-bottom: 20px;
-  }
-  #sidebar ul { list-style: none; }
-  #sidebar ul li {
-    padding: 10px 0;
-    border-bottom: 1px solid #f0f0f0;
-  }
-  #sidebar ul li a {
-    font-family: 'Helvetica Neue', sans-serif;
-    font-size: 14px; color: #1a1a1a; text-decoration: none;
-    transition: color .2s;
-  }
-  #sidebar ul li a:hover, #sidebar ul li a.active { color: #555; font-style: italic; }
-
+  /* OVERLAY — only right half */
   #overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,.15); z-index: 150;
+    display: none; position: fixed;
+    top: 0; left: 50%; right: 0; bottom: 0;
+    background: rgba(0,0,0,.18); z-index: 200;
   }
   #overlay.show { display: block; }
 
-  /* SLIDES */
-  .slides-container {
-    position: fixed; top: 57px; left: 0; right: 0; bottom: 0;
-    overflow: hidden;
+  /* SIDEBAR — slides from left edge to centre */
+  #sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 50%; height: 100%;
+    background: #fff; border-right: 1px solid #e5e5e5;
+    z-index: 300;
+    padding: 90px 48px 48px;
+    transform: translateX(-100%);
+    transition: transform .4s cubic-bezier(.4,0,.2,1);
   }
+  #sidebar.open { transform: translateX(0); }
+
+  #sidebar h3 {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: #bbb; margin-bottom: 24px;
+  }
+  #sidebar ul { list-style: none; }
+  #sidebar ul li { border-bottom: 1px solid #f0f0f0; }
+  #sidebar ul li a {
+    display: block; padding: 14px 0;
+    font-family: 'Helvetica Neue', sans-serif; font-size: 15px;
+    color: #1a1a1a; text-decoration: none; transition: color .2s, padding-left .2s;
+  }
+  #sidebar ul li a:hover { color: #888; padding-left: 8px; }
+  #sidebar ul li a.active { font-style: italic; color: #555; }
+
+  /* SLIDES */
+  .slides-container { position: fixed; top: 57px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+
   .slide {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
-    padding: 60px 80px;
+    padding: 32px 80px 40px;
     opacity: 0; transform: translateX(60px);
     transition: opacity .45s ease, transform .45s ease;
     pointer-events: none;
   }
-  .slide.active {
-    opacity: 1; transform: translateX(0); pointer-events: all;
-  }
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
   .slide.exit-left { opacity: 0; transform: translateX(-60px); }
 
-  .slide-inner { max-width: 640px; width: 100%; }
+  .slide-inner {
+    max-width: 480px; width: 100%;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+  }
+
+  /* IMAGE above title */
+  .slide-image {
+    width: 100%; height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+  }
+  .slide-image svg { width: 100%; height: 100%; }
+
   .slide-num {
     font-family: 'Helvetica Neue', sans-serif;
     font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-    color: #bbb; margin-bottom: 20px;
+    color: #bbb; margin-bottom: 12px;
   }
-  .slide h1 {
-    font-size: clamp(26px, 4vw, 40px);
-    font-weight: normal; line-height: 1.2;
-    margin-bottom: 24px;
-  }
-  .slide p {
-    font-size: 17px; line-height: 1.75;
-    color: #444;
-  }
-  .slide p + p { margin-top: 14px; }
+  .slide h1 { font-size: clamp(20px, 2.8vw, 30px); font-weight: normal; line-height: 1.2; margin-bottom: 18px; }
+  .slide p { font-size: 14px; line-height: 1.85; color: #444; }
+  .slide p + p { margin-top: 10px; }
 
   /* ARROWS */
   .arrow-btn {
     position: fixed; top: 50%; transform: translateY(-50%);
     background: none; border: none; cursor: pointer;
-    padding: 12px; color: #bbb; font-size: 24px;
-    transition: color .2s;
-    z-index: 90;
+    padding: 12px; color: #ccc; font-size: 22px;
+    transition: color .2s; z-index: 90;
   }
   .arrow-btn:hover { color: #1a1a1a; }
   .arrow-btn:disabled { opacity: 0; pointer-events: none; }
-  #btn-prev { left: 20px; }
-  #btn-next { right: 20px; }
+  #btn-prev { left: 16px; }
+  #btn-next { right: 16px; }
 </style>
 </head>
 <body>
 
-<!-- NAV -->
 <nav>
   <button id="menu-btn" aria-label="Menu">
     <span></span><span></span><span></span>
   </button>
   <div class="progress-wrap">
-    <div class="progress-bar-bg">
-      <div class="progress-bar-fill" id="progress-fill"></div>
-    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
     <span class="progress-label" id="progress-label">1 of 5</span>
   </div>
 </nav>
 
-<!-- SIDEBAR -->
 <div id="overlay"></div>
 <aside id="sidebar">
   <h3>Sections</h3>
   <ul id="nav-links"></ul>
 </aside>
 
-<!-- ARROWS -->
 <button class="arrow-btn" id="btn-prev">&#8592;</button>
 <button class="arrow-btn" id="btn-next">&#8594;</button>
-
-<!-- SLIDES -->
 <div class="slides-container" id="slides-container"></div>
 
 <script>
+const svgs = [
+  `<svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="200" cy="100" r="70" stroke="#e0e0e0" stroke-width="1.5"/>
+    <circle cx="200" cy="100" r="45" stroke="#d0d0d0" stroke-width="1"/>
+    <circle cx="200" cy="100" r="20" stroke="#c0c0c0" stroke-width="1"/>
+    <circle cx="200" cy="100" r="6" fill="#1a1a1a"/>
+    <line x1="200" y1="30" x2="200" y2="10" stroke="#bbb" stroke-width="1"/>
+    <line x1="200" y1="170" x2="200" y2="190" stroke="#bbb" stroke-width="1"/>
+    <line x1="130" y1="100" x2="110" y2="100" stroke="#bbb" stroke-width="1"/>
+    <line x1="270" y1="100" x2="290" y2="100" stroke="#bbb" stroke-width="1"/>
+    <line x1="151" y1="51" x2="137" y2="37" stroke="#bbb" stroke-width="1"/>
+    <line x1="249" y1="51" x2="263" y2="37" stroke="#bbb" stroke-width="1"/>
+    <line x1="151" y1="149" x2="137" y2="163" stroke="#bbb" stroke-width="1"/>
+    <line x1="249" y1="149" x2="263" y2="163" stroke="#bbb" stroke-width="1"/>
+    <circle cx="200" cy="10" r="4" fill="#888"/>
+    <circle cx="200" cy="190" r="4" fill="#888"/>
+    <circle cx="110" cy="100" r="4" fill="#888"/>
+    <circle cx="290" cy="100" r="4" fill="#888"/>
+    <circle cx="137" cy="37" r="4" fill="#888"/>
+    <circle cx="263" cy="37" r="4" fill="#888"/>
+    <circle cx="137" cy="163" r="4" fill="#888"/>
+    <circle cx="263" cy="163" r="4" fill="#888"/>
+    <path d="M165 80 Q185 60 200 100 Q215 140 235 120" stroke="#1a1a1a" stroke-width="1.5" fill="none" opacity=".25"/>
+  </svg>`,
+
+  `<svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="60" y="20" width="280" height="32" rx="3" stroke="#ccc" stroke-width="1.5" fill="#fafafa"/>
+    <rect x="60" y="66" width="280" height="32" rx="3" stroke="#bbb" stroke-width="1.5" fill="#f5f5f5"/>
+    <rect x="60" y="112" width="280" height="32" rx="3" stroke="#aaa" stroke-width="1.5" fill="#f0f0f0"/>
+    <rect x="60" y="158" width="280" height="32" rx="3" stroke="#999" stroke-width="1.5" fill="#eaeaea"/>
+    <text x="78" y="41" font-family="Helvetica Neue,sans-serif" font-size="11" fill="#bbb" letter-spacing="1">SENSORY</text>
+    <text x="78" y="87" font-family="Helvetica Neue,sans-serif" font-size="11" fill="#aaa" letter-spacing="1">SHORT-TERM</text>
+    <text x="78" y="133" font-family="Helvetica Neue,sans-serif" font-size="11" fill="#999" letter-spacing="1">WORKING</text>
+    <text x="78" y="179" font-family="Helvetica Neue,sans-serif" font-size="11" fill="#888" letter-spacing="1">LONG-TERM</text>
+    <polyline points="355,36 368,36 368,174 355,174" stroke="#ddd" stroke-width="1" fill="none"/>
+  </svg>`,
+
+  `<svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="200" fill="#fafafa"/>
+    <defs>
+      <radialGradient id="spot2" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#e0e0e0"/>
+        <stop offset="100%" stop-color="#fafafa" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="200" cy="100" r="100" fill="url(#spot2)" opacity=".7"/>
+    <circle cx="200" cy="100" r="40" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>
+    <circle cx="200" cy="100" r="5" fill="#1a1a1a"/>
+    <circle cx="200" cy="100" r="70" stroke="#ddd" stroke-width="1" stroke-dasharray="6 4" fill="none"/>
+    <circle cx="80" cy="50" r="3" fill="#ddd"/>
+    <circle cx="320" cy="40" r="3" fill="#ddd"/>
+    <circle cx="340" cy="150" r="3" fill="#ddd"/>
+    <circle cx="60" cy="160" r="3" fill="#ddd"/>
+    <circle cx="150" cy="20" r="3" fill="#ddd"/>
+    <circle cx="270" cy="180" r="3" fill="#ddd"/>
+    <circle cx="175" cy="88" r="4" fill="#aaa"/>
+    <circle cx="218" cy="112" r="4" fill="#aaa"/>
+    <circle cx="193" cy="115" r="3" fill="#aaa"/>
+  </svg>`,
+
+  `<svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="80" y1="30" x2="320" y2="30" stroke="#efefef" stroke-width="1"/>
+    <line x1="80" y1="80" x2="320" y2="80" stroke="#efefef" stroke-width="1"/>
+    <line x1="80" y1="130" x2="320" y2="130" stroke="#efefef" stroke-width="1"/>
+    <line x1="80" y1="180" x2="320" y2="180" stroke="#efefef" stroke-width="1"/>
+    <line x1="80" y1="30" x2="80" y2="180" stroke="#efefef" stroke-width="1"/>
+    <line x1="140" y1="30" x2="140" y2="180" stroke="#efefef" stroke-width="1"/>
+    <line x1="200" y1="30" x2="200" y2="180" stroke="#efefef" stroke-width="1"/>
+    <line x1="260" y1="30" x2="260" y2="180" stroke="#efefef" stroke-width="1"/>
+    <line x1="320" y1="30" x2="320" y2="180" stroke="#efefef" stroke-width="1"/>
+    <polyline points="80,180 80,130 140,130 140,80 200,80 200,130 260,130 260,80 320,80 320,30"
+      stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
+    <polyline points="140,130 140,180" stroke="#ccc" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+    <polyline points="200,80 200,30" stroke="#ccc" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+    <polyline points="260,130 260,180" stroke="#ccc" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+    <circle cx="80" cy="180" r="5" fill="#888"/>
+    <circle cx="320" cy="30" r="5" fill="#1a1a1a"/>
+    <text x="58" y="184" font-family="Helvetica Neue,sans-serif" font-size="10" fill="#aaa">A</text>
+    <text x="328" y="34" font-family="Helvetica Neue,sans-serif" font-size="10" fill="#555">B</text>
+  </svg>`,
+
+  `<svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="200" cy="24" r="7" fill="#1a1a1a"/>
+    <line x1="200" y1="31" x2="130" y2="81" stroke="#bbb" stroke-width="1.5"/>
+    <line x1="200" y1="31" x2="270" y2="81" stroke="#bbb" stroke-width="1.5"/>
+    <circle cx="130" cy="83" r="6" stroke="#999" stroke-width="1.5" fill="#fff"/>
+    <circle cx="270" cy="83" r="6" stroke="#999" stroke-width="1.5" fill="#fff"/>
+    <text x="130" y="87" font-family="Helvetica Neue,sans-serif" font-size="9" fill="#aaa" text-anchor="middle">NP</text>
+    <text x="270" y="87" font-family="Helvetica Neue,sans-serif" font-size="9" fill="#aaa" text-anchor="middle">VP</text>
+    <line x1="130" y1="89" x2="90" y2="134" stroke="#ccc" stroke-width="1.2"/>
+    <line x1="130" y1="89" x2="165" y2="134" stroke="#ccc" stroke-width="1.2"/>
+    <circle cx="90" cy="137" r="5" stroke="#ccc" stroke-width="1.2" fill="#fff"/>
+    <circle cx="165" cy="137" r="5" stroke="#ccc" stroke-width="1.2" fill="#fff"/>
+    <line x1="270" y1="89" x2="235" y2="134" stroke="#ccc" stroke-width="1.2"/>
+    <line x1="270" y1="89" x2="310" y2="134" stroke="#ccc" stroke-width="1.2"/>
+    <circle cx="235" cy="137" r="5" stroke="#ccc" stroke-width="1.2" fill="#fff"/>
+    <circle cx="310" cy="137" r="5" stroke="#ccc" stroke-width="1.2" fill="#fff"/>
+    <line x1="90" y1="142" x2="70" y2="176" stroke="#ddd" stroke-width="1"/>
+    <line x1="90" y1="142" x2="110" y2="176" stroke="#ddd" stroke-width="1"/>
+    <line x1="235" y1="142" x2="215" y2="176" stroke="#ddd" stroke-width="1"/>
+    <line x1="310" y1="142" x2="290" y2="176" stroke="#ddd" stroke-width="1"/>
+    <line x1="310" y1="142" x2="330" y2="176" stroke="#ddd" stroke-width="1"/>
+    <text x="70" y="188" font-family="Georgia,serif" font-size="10" fill="#888" text-anchor="middle">The</text>
+    <text x="110" y="188" font-family="Georgia,serif" font-size="10" fill="#888" text-anchor="middle">mind</text>
+    <text x="215" y="188" font-family="Georgia,serif" font-size="10" fill="#888" text-anchor="middle">builds</text>
+    <text x="290" y="188" font-family="Georgia,serif" font-size="10" fill="#888" text-anchor="middle">its</text>
+    <text x="330" y="188" font-family="Georgia,serif" font-size="10" fill="#888" text-anchor="middle">world</text>
+    <text x="200" y="18" font-family="Helvetica Neue,sans-serif" font-size="9" fill="#bbb" text-anchor="middle">S</text>
+  </svg>`
+];
+
 const sections = [
   {
     title: "Introduction to Cognitive Psychology",
-    body: `Cognitive psychology is the scientific study of mental processes such as attention, memory, perception, language, problem-solving, and reasoning. It emerged as a discipline in the 1950s, challenging the dominant behaviourist framework by asserting that internal mental states are both real and measurable.
-    
-    At its core, cognitive psychology treats the human mind as an information-processing system — drawing analogies with how computers receive, store, and retrieve data. This framework has shaped everything from educational theory to the design of modern interfaces.`
+    body: `Cognitive psychology is the scientific study of mental processes such as attention, memory, perception, language, problem-solving, and reasoning. It emerged in the 1950s, challenging behaviourism by asserting that internal mental states are both real and measurable.
+
+At its core, cognitive psychology treats the mind as an information-processing system — drawing analogies with how computers receive, store, and retrieve data.`
   },
   {
     title: "Memory & Learning",
-    body: `Memory is not a single system but a collection of distinct processes. Atkinson and Shiffrin's multi-store model describes the flow from sensory memory through short-term memory (STM) into long-term memory (LTM). Working memory — refined by Baddeley and Hitch — adds an active, manipulative component to STM.
+    body: `Memory is not a single system but a collection of distinct processes. Atkinson and Shiffrin's multi-store model describes flow from sensory memory through short-term into long-term memory. Working memory adds an active, manipulative component.
 
-    Learning depends heavily on encoding quality. The "levels of processing" theory suggests that deeper, more meaningful engagement with material leads to stronger, more durable memory traces. Retrieval practice, spaced repetition, and elaborative interrogation are among the most evidence-backed strategies for long-term retention.`
+Learning depends on encoding quality. Deeper, more meaningful engagement leads to stronger memory traces. Spaced repetition and retrieval practice are among the most evidence-backed strategies.`
   },
   {
     title: "Attention & Perception",
-    body: `Attention determines what enters conscious awareness from a constant flood of sensory information. Early filter theories (Broadbent, 1958) proposed that unattended information is blocked early. Later work by Treisman and Deutsch showed the picture is more nuanced — some unattended stimuli, particularly meaningful ones, do reach higher processing stages.
+    body: `Attention determines what enters conscious awareness from a constant flood of sensory information. Early filter theories proposed unattended information is blocked early; later work showed meaningful stimuli can still reach higher processing stages.
 
-    Perception is equally constructive. Rather than passively recording the world, the brain actively builds interpretations using prior knowledge, context, and expectation. This is why optical illusions work — and why two people can witness the same event and report it differently.`
+Perception is equally constructive. The brain actively builds interpretations using prior knowledge and expectation — which is why two people can witness the same event and report it differently.`
   },
   {
     title: "Problem Solving & Decision Making",
-    body: `Humans approach problems using heuristics — mental shortcuts that are fast and often effective, but prone to systematic biases. Kahneman's dual-process theory distinguishes between System 1 (fast, intuitive, automatic) and System 2 (slow, deliberate, analytical) thinking.
+    body: `Humans approach problems using heuristics — mental shortcuts that are fast and often effective, but prone to systematic biases. Kahneman's dual-process theory distinguishes System 1 (fast, intuitive) from System 2 (slow, deliberate) thinking.
 
-    Classic biases such as confirmation bias, the availability heuristic, and anchoring reveal that rational decision-making is the exception rather than the rule. Understanding these tendencies is the first step toward more deliberate reasoning — in everyday life, medicine, law, and policy.`
+Classic biases such as confirmation bias and anchoring reveal that rational decision-making is the exception rather than the rule.`
   },
   {
     title: "Language & Thought",
-    body: `Language is one of the most complex cognitive capacities humans possess. Chomsky's theory of universal grammar proposed that humans are biologically pre-wired with a capacity for language, explaining how children acquire complex grammatical rules without explicit instruction.
+    body: `Language is one of the most complex cognitive capacities humans possess. Chomsky's theory of universal grammar proposed that humans are biologically pre-wired for language, explaining how children acquire grammar without explicit instruction.
 
-    The relationship between language and thought remains debated. The Sapir-Whorf hypothesis suggests that language shapes perception — speakers of languages with more colour terms may discriminate between hues more readily. While strong linguistic determinism is no longer widely accepted, language undeniably influences how we categorise, remember, and communicate our experience of the world.`
+The Sapir-Whorf hypothesis suggests language shapes perception. While strong determinism is no longer widely accepted, language undeniably influences how we categorise and communicate our experience of the world.`
   }
 ];
 
 let current = 0;
 const total = sections.length;
-
 const container = document.getElementById('slides-container');
 const fill = document.getElementById('progress-fill');
 const label = document.getElementById('progress-label');
@@ -202,13 +292,12 @@ const sidebar = document.getElementById('sidebar');
 const overlay = document.getElementById('overlay');
 const menuBtn = document.getElementById('menu-btn');
 
-// Build slides
 sections.forEach((s, i) => {
   const slide = document.createElement('div');
   slide.className = 'slide' + (i === 0 ? ' active' : '');
-  slide.dataset.index = i;
   slide.innerHTML = `
     <div class="slide-inner">
+      <div class="slide-image">${svgs[i]}</div>
       <div class="slide-num">0${i+1} — 0${total}</div>
       <h1>${s.title}</h1>
       ${s.body.trim().split('\n\n').map(p => `<p>${p.trim()}</p>`).join('')}
@@ -236,28 +325,22 @@ function updateUI() {
 
 function goTo(idx) {
   if (idx === current || idx < 0 || idx >= total) return;
-  slides[current].classList.remove('active');
-  slides[current].classList.add('exit-left');
-  setTimeout(() => slides[current > idx ? current : current].classList.remove('exit-left'), 450);
-  // reset exiting slide after transition
   const prev = current;
-  current = idx;
+  slides[prev].classList.add('exit-left');
   slides[prev].classList.remove('active');
   setTimeout(() => slides[prev].classList.remove('exit-left'), 450);
+  current = idx;
   slides[current].classList.add('active');
   updateUI();
 }
 
 btnNext.addEventListener('click', () => goTo(current + 1));
 btnPrev.addEventListener('click', () => goTo(current - 1));
-
-// Keyboard
 document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') goTo(current + 1);
   if (e.key === 'ArrowLeft') goTo(current - 1);
 });
 
-// Sidebar
 function closeSidebar() {
   sidebar.classList.remove('open');
   overlay.classList.remove('show');
