@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cognitive Psychology</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body { font-family: 'Georgia', serif; background: #fff; color: #1a1a1a; overflow: hidden; height: 100vh; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 28px; background: #fff;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  /* HAMBURGER */
+  #menu-btn {
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; gap: 5px; padding: 4px;
+  }
+  #menu-btn span {
+    display: block; width: 22px; height: 2px; background: #1a1a1a;
+    transition: all .3s;
+  }
+  #menu-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  #menu-btn.open span:nth-child(2) { opacity: 0; }
+  #menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* PROGRESS */
+  .progress-wrap {
+    flex: 1; display: flex; align-items: center; gap: 12px;
+  }
+  .progress-bar-bg {
+    flex: 1; height: 3px; background: #e5e5e5; border-radius: 2px;
+  }
+  .progress-bar-fill {
+    height: 100%; background: #1a1a1a; border-radius: 2px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 12px; color: #999; white-space: nowrap;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    position: fixed; top: 0; left: -260px; width: 260px; height: 100vh;
+    background: #fff; border-right: 1px solid #e5e5e5;
+    z-index: 200; transition: left .35s ease;
+    padding: 80px 28px 28px;
+  }
+  #sidebar.open { left: 0; }
+  #sidebar h3 {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: #999; margin-bottom: 20px;
+  }
+  #sidebar ul { list-style: none; }
+  #sidebar ul li {
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  #sidebar ul li a {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 14px; color: #1a1a1a; text-decoration: none;
+    transition: color .2s;
+  }
+  #sidebar ul li a:hover, #sidebar ul li a.active { color: #555; font-style: italic; }
+
+  #overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.15); z-index: 150;
+  }
+  #overlay.show { display: block; }
+
+  /* SLIDES */
+  .slides-container {
+    position: fixed; top: 57px; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 60px 80px;
+    opacity: 0; transform: translateX(60px);
+    transition: opacity .45s ease, transform .45s ease;
+    pointer-events: none;
+  }
+  .slide.active {
+    opacity: 1; transform: translateX(0); pointer-events: all;
+  }
+  .slide.exit-left { opacity: 0; transform: translateX(-60px); }
+
+  .slide-inner { max-width: 640px; width: 100%; }
+  .slide-num {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: #bbb; margin-bottom: 20px;
+  }
+  .slide h1 {
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: normal; line-height: 1.2;
+    margin-bottom: 24px;
+  }
+  .slide p {
+    font-size: 17px; line-height: 1.75;
+    color: #444;
+  }
+  .slide p + p { margin-top: 14px; }
+
+  /* ARROWS */
+  .arrow-btn {
+    position: fixed; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    padding: 12px; color: #bbb; font-size: 24px;
+    transition: color .2s;
+    z-index: 90;
+  }
+  .arrow-btn:hover { color: #1a1a1a; }
+  .arrow-btn:disabled { opacity: 0; pointer-events: none; }
+  #btn-prev { left: 20px; }
+  #btn-next { right: 20px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <button id="menu-btn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+    <span class="progress-label" id="progress-label">1 of 5</span>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div id="overlay"></div>
+<aside id="sidebar">
+  <h3>Sections</h3>
+  <ul id="nav-links"></ul>
+</aside>
+
+<!-- ARROWS -->
+<button class="arrow-btn" id="btn-prev">&#8592;</button>
+<button class="arrow-btn" id="btn-next">&#8594;</button>
+
+<!-- SLIDES -->
+<div class="slides-container" id="slides-container"></div>
+
+<script>
+const sections = [
+  {
+    title: "Introduction to Cognitive Psychology",
+    body: `Cognitive psychology is the scientific study of mental processes such as attention, memory, perception, language, problem-solving, and reasoning. It emerged as a discipline in the 1950s, challenging the dominant behaviourist framework by asserting that internal mental states are both real and measurable.
+    
+    At its core, cognitive psychology treats the human mind as an information-processing system — drawing analogies with how computers receive, store, and retrieve data. This framework has shaped everything from educational theory to the design of modern interfaces.`
+  },
+  {
+    title: "Memory & Learning",
+    body: `Memory is not a single system but a collection of distinct processes. Atkinson and Shiffrin's multi-store model describes the flow from sensory memory through short-term memory (STM) into long-term memory (LTM). Working memory — refined by Baddeley and Hitch — adds an active, manipulative component to STM.
+
+    Learning depends heavily on encoding quality. The "levels of processing" theory suggests that deeper, more meaningful engagement with material leads to stronger, more durable memory traces. Retrieval practice, spaced repetition, and elaborative interrogation are among the most evidence-backed strategies for long-term retention.`
+  },
+  {
+    title: "Attention & Perception",
+    body: `Attention determines what enters conscious awareness from a constant flood of sensory information. Early filter theories (Broadbent, 1958) proposed that unattended information is blocked early. Later work by Treisman and Deutsch showed the picture is more nuanced — some unattended stimuli, particularly meaningful ones, do reach higher processing stages.
+
+    Perception is equally constructive. Rather than passively recording the world, the brain actively builds interpretations using prior knowledge, context, and expectation. This is why optical illusions work — and why two people can witness the same event and report it differently.`
+  },
+  {
+    title: "Problem Solving & Decision Making",
+    body: `Humans approach problems using heuristics — mental shortcuts that are fast and often effective, but prone to systematic biases. Kahneman's dual-process theory distinguishes between System 1 (fast, intuitive, automatic) and System 2 (slow, deliberate, analytical) thinking.
+
+    Classic biases such as confirmation bias, the availability heuristic, and anchoring reveal that rational decision-making is the exception rather than the rule. Understanding these tendencies is the first step toward more deliberate reasoning — in everyday life, medicine, law, and policy.`
+  },
+  {
+    title: "Language & Thought",
+    body: `Language is one of the most complex cognitive capacities humans possess. Chomsky's theory of universal grammar proposed that humans are biologically pre-wired with a capacity for language, explaining how children acquire complex grammatical rules without explicit instruction.
+
+    The relationship between language and thought remains debated. The Sapir-Whorf hypothesis suggests that language shapes perception — speakers of languages with more colour terms may discriminate between hues more readily. While strong linguistic determinism is no longer widely accepted, language undeniably influences how we categorise, remember, and communicate our experience of the world.`
+  }
+];
+
+let current = 0;
+const total = sections.length;
+
+const container = document.getElementById('slides-container');
+const fill = document.getElementById('progress-fill');
+const label = document.getElementById('progress-label');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const navLinks = document.getElementById('nav-links');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const menuBtn = document.getElementById('menu-btn');
+
+// Build slides
+sections.forEach((s, i) => {
+  const slide = document.createElement('div');
+  slide.className = 'slide' + (i === 0 ? ' active' : '');
+  slide.dataset.index = i;
+  slide.innerHTML = `
+    <div class="slide-inner">
+      <div class="slide-num">0${i+1} — 0${total}</div>
+      <h1>${s.title}</h1>
+      ${s.body.trim().split('\n\n').map(p => `<p>${p.trim()}</p>`).join('')}
+    </div>`;
+  container.appendChild(slide);
+
+  const li = document.createElement('li');
+  const a = document.createElement('a');
+  a.href = '#'; a.textContent = s.title;
+  if (i === 0) a.classList.add('active');
+  a.addEventListener('click', e => { e.preventDefault(); goTo(i); closeSidebar(); });
+  li.appendChild(a); navLinks.appendChild(li);
+});
+
+const slides = document.querySelectorAll('.slide');
+const links = navLinks.querySelectorAll('a');
+
+function updateUI() {
+  fill.style.width = ((current + 1) / total * 100) + '%';
+  label.textContent = `${current + 1} of ${total}`;
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === total - 1;
+  links.forEach((a, i) => a.classList.toggle('active', i === current));
+}
+
+function goTo(idx) {
+  if (idx === current || idx < 0 || idx >= total) return;
+  slides[current].classList.remove('active');
+  slides[current].classList.add('exit-left');
+  setTimeout(() => slides[current > idx ? current : current].classList.remove('exit-left'), 450);
+  // reset exiting slide after transition
+  const prev = current;
+  current = idx;
+  slides[prev].classList.remove('active');
+  setTimeout(() => slides[prev].classList.remove('exit-left'), 450);
+  slides[current].classList.add('active');
+  updateUI();
+}
+
+btnNext.addEventListener('click', () => goTo(current + 1));
+btnPrev.addEventListener('click', () => goTo(current - 1));
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(current + 1);
+  if (e.key === 'ArrowLeft') goTo(current - 1);
+});
+
+// Sidebar
+function closeSidebar() {
+  sidebar.classList.remove('open');
+  overlay.classList.remove('show');
+  menuBtn.classList.remove('open');
+}
+menuBtn.addEventListener('click', () => {
+  const isOpen = sidebar.classList.toggle('open');
+  overlay.classList.toggle('show', isOpen);
+  menuBtn.classList.toggle('open', isOpen);
+});
+overlay.addEventListener('click', closeSidebar);
+
+updateUI();
+</script>
+</body>
+</html>
